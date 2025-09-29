@@ -1,24 +1,30 @@
 const express = require('express');
-var socket = require('socket.io');
+const socket = require('socket.io');
 
-var app = express();
-var server = app.listen(4000, function(){
-    console.log('Server is running on http://localhost:4000');
+const app = express();
+
+// Escucha en todas las interfaces para que sea accesible desde fuera
+const server = app.listen(4000, '0.0.0.0', function(){
+    console.log('Server is running on http://0.0.0.0:4000');
 });
 
-app.use (express.static('public'));
+// Carpeta pública para archivos del cliente (HTML, CSS, JS)
+app.use(express.static('public'));
 
-var io = socket(server);   
+// Configuración de Socket.io
+const io = socket(server);
 
 io.on('connection', function(socket){
     console.log('Hay una conexión', socket.id);
 
-socket.on('chat', function(data){
-    console.log(data);
-    io.sockets.emit('chat', data);
+    // Evento de chat
+    socket.on('chat', function(data){
+        console.log(data);
+        io.sockets.emit('chat', data);
+    });
 
-});
-  socket.on('typing', function(data){
+    // Evento cuando alguien está escribiendo
+    socket.on('typing', function(data){
         socket.broadcast.emit('typing', data);
     });
 });
